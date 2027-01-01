@@ -1,0 +1,2 @@
+# KioskOS
+ChromiumのKioskモードを使用するためだけの小さなOS
