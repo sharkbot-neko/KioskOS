@@ -68,3 +68,5 @@ Testing/
 .cache/
 
 webpage_url.txt
+
+output/

@@ -5,7 +5,7 @@
 #include <thread>
 #include <unistd.h>
 
-std::string webURLPageText = "webpage_url.txt";
+std::string webURLPageText = "/usr/local/etc/kiosk-os/webpage_url.txt";
 
 void printLog(std::string log) {
     std::cout << "[Log] " + log + "\n";
@@ -26,6 +26,10 @@ std::string getWebPageURL() {
     std::getline(ifs, line);
     
     return line;
+}
+
+bool is_root() {
+    return ::geteuid() == 0;
 }
 
 void processStart() {
@@ -69,6 +73,11 @@ int main() {
         std::cout << "Option: ";
         if (std::getline(std::cin, option)) {
             if (option == "1") {
+                if (is_root()) {
+                    printLog("To return to the console, please run 'kiosk-os-setting' again without root privileges.");
+                    return 0;
+                }
+
                 processStart();
             } else if (option == "2") {
                 installChromium();
@@ -79,10 +88,12 @@ int main() {
                     std::ofstream ofs(webURLPageText);
                     ofs << webpage_url;
 
-                    system("clear");
-                    printLog("The webpage URL has been successfully set.\nPlease select an option\n");
+                    printLog("SettingFilePath: " + webURLPageText);
+                    printLog("The webpage URL has been successfully set");
 
-                    printOptions();
+                    printLog("Please run 'kiosk-os-setting' again to return to the console.");
+
+                    return 0;
                 } else {
                     printError("Input is invalid.");
                 }
